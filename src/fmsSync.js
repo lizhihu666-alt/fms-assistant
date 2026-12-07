@@ -30,6 +30,8 @@ const FMSSync = (() => {
           if (v) return v;
           await sleep(intervalMs);
         }
+        const last = fn(); // 页面被卡住期间条件可能已经满足，过了期限也要再看一眼
+        if (last) return last;
         throw new Error("等待超时: " + label);
       }
 
@@ -73,7 +75,16 @@ const FMSSync = (() => {
 
       // 0. 先点「重置」：页面会记住上次的筛选（比如刚生成过某个品牌的账单后，品牌/站点条件会留着），
       //    不清掉的话读到的只是被筛过的一部分，筛出 0 条时还会连分页组件都不显示
-      await waitFor(() => findBtn("查询"), "查询按钮");
+      // 临时标签页里 FMS 这个单页应用渲染得慢（页面「加载完成」不等于账单列表画出来了），等够 60 秒；
+      // 还是等不到就把页面当时的样子写进报错，方便判断是页面没渲染、停在别的页，还是别的原因
+      try {
+        await waitFor(() => findBtn("查询"), "查询按钮", 60000);
+      } catch (e) {
+        const btns = [...document.querySelectorAll("button")].map((b) => b.textContent.trim()).filter(Boolean).slice(0, 12);
+        throw new Error(
+          e.message + "（页面 " + location.pathname + "；readyState=" + document.readyState + "；标题「" + document.title + "」；页面上的按钮：" + (btns.join("、") || "一个都没有") + "）"
+        );
+      }
       const resetBtn = findBtn("重置");
       if (resetBtn) {
         resetBtn.click();
