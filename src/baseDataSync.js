@@ -16,7 +16,7 @@ const BaseDataSync = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -185,7 +185,7 @@ const BaseDataSync = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -256,7 +256,7 @@ const BaseDataSync = (() => {
       async function setChannel(name) {
         let cur;
         try {
-          cur = await waitFor(() => channelEls()[0], "Channel 选择器", 15000);
+          cur = await waitFor(() => channelEls()[0], "Channel 选择器", 60000);
         } catch (e) {
           throw new Error("找不到 Channel 选择器（页面上的下拉当前显示：" + (selectTexts() || "无") + "）");
         }
@@ -295,7 +295,7 @@ const BaseDataSync = (() => {
         const hit = await waitFor(
           () => window[capKey].filter((c) => /pricing\/selling\/list/.test(c.url) && c.url.includes("keyword=" + enc + "&") && /keyword_type=Sku/i.test(c.url)).pop(),
           "EH搜索结果: " + mm,
-          20000
+          60000
         );
         const json = JSON.parse(hit.text);
         if (json.code !== 0 || !json.data) throw new Error("EH接口返回异常: " + (json.message || json.code));
@@ -344,7 +344,7 @@ const BaseDataSync = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -419,7 +419,7 @@ const BaseDataSync = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -595,7 +595,7 @@ const BaseDataSync = (() => {
     const restore = [];
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -650,7 +650,7 @@ const BaseDataSync = (() => {
       const sameCh = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
       const channelEls = () => [...document.querySelectorAll("*")].filter((e) => vis(e) && e.children.length === 0 && chanRe.test(e.textContent.trim()));
       async function setChannel(name) {
-        const cur = await waitFor(() => channelEls()[0], "Channel 选择器", 15000);
+        const cur = await waitFor(() => channelEls()[0], "Channel 选择器", 60000);
         if (sameCh(cur.textContent, name)) return false;
         const box = cur.closest(".ant-select");
         let el = cur;
@@ -685,7 +685,7 @@ const BaseDataSync = (() => {
         const leaf = await waitFor(
           () => [...document.querySelectorAll(".ant-select *")].find((e) => vis(e) && e.children.length === 0 && /^Merchant$/.test(e.textContent.trim())),
           "Merchant 筛选",
-          15000
+          60000
         );
         return leaf.closest(".ant-select");
       };
@@ -804,7 +804,7 @@ const BaseDataSync = (() => {
       async function exportCurrent(label) {
         const startSec = Math.floor(Date.now() / 1000) - 30;
         window[capKey].length = 0;
-        const eb = await waitFor(exportBtn, "Export 按钮", 15000);
+        const eb = await waitFor(exportBtn, "Export 按钮", 60000);
         eb.click();
         const radio = await waitFor(() => [...document.querySelectorAll("label")].filter(vis).find((l) => /Records matching your search/i.test(l.textContent)), "导出范围选项", 10000);
         const input = radio.querySelector("input");

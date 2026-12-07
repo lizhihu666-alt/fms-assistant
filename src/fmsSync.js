@@ -23,7 +23,7 @@ const FMSSync = (() => {
 
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -130,7 +130,7 @@ const FMSSync = (() => {
         if (!queryBtn) throw new Error("按钮未找到: 查询");
         queryBtn.click();
         try {
-          hit = await waitFor(wantHit, "账单列表接口返回", attempt === 3 ? 20000 : 7000);
+          hit = await waitFor(wantHit, "账单列表接口返回", attempt === 3 ? 60000 : 7000);
         } catch (e) {
           if (attempt === 3) throw e;
           step("查询没有响应，重新点击");
@@ -187,7 +187,7 @@ const FMSSync = (() => {
 
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 20000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -239,7 +239,7 @@ const FMSSync = (() => {
           const hit = await waitFor(
             () => window[capKey].find((c) => c.url.includes("/document/detail/" + code)),
             "单据详情: " + code,
-            20000
+            60000
           );
           const json = JSON.parse(hit.text);
           if (!json.success || !json.data) throw new Error(json.responseDesc || "接口返回异常");

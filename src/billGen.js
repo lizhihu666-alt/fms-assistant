@@ -28,7 +28,7 @@ const BillGen = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -89,7 +89,7 @@ const BillGen = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -203,7 +203,7 @@ const BillGen = (() => {
     const step = (m) => log.push(m);
     try {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      async function waitFor(fn, label, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();

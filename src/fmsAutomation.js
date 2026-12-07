@@ -38,7 +38,7 @@ const FMSAutomation = (() => {
       function sleep(ms) {
         return new Promise((r) => setTimeout(r, ms));
       }
-      async function waitFor(fn, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -234,7 +234,7 @@ const FMSAutomation = (() => {
       function sleep(ms) {
         return new Promise((r) => setTimeout(r, ms));
       }
-      async function waitFor(fn, label, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -490,7 +490,7 @@ const FMSAutomation = (() => {
         // 真实发生过：文件名已经显示，但服务器还没接收完，这时候点确认导致最终附件是空的。
         // 所以要等到：文件名出现，而且再也没有"上传中/进度条/百分比"这类迹象，
         // 且这个"已完成"状态连续两次检查（间隔1秒）都保持住，才算真的传完。
-        await waitFor(() => dialog.textContent.includes(f0.name), "附件出现在弹窗列表里: " + f0.name, 15000);
+        await waitFor(() => dialog.textContent.includes(f0.name), "附件出现在弹窗列表里: " + f0.name, 60000);
         step("附件已出现在列表里，等待上传到服务器完成…");
         let stableCount = 0;
         const uploadStart = Date.now();
@@ -548,7 +548,7 @@ const FMSAutomation = (() => {
       function sleep(ms) {
         return new Promise((r) => setTimeout(r, ms));
       }
-      async function waitFor(fn, label, timeoutMs = 15000, intervalMs = 200) {
+      async function waitFor(fn, label, timeoutMs = 60000, intervalMs = 200) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
           const v = fn();
@@ -792,7 +792,7 @@ const FMSAutomation = (() => {
         // 真实发生过：文件名已经显示，但服务器还没接收完，这时候点确认导致最终附件是空的。
         // 所以要等到：文件名出现，而且再也没有"上传中/进度条/百分比"这类迹象，
         // 且这个"已完成"状态连续两次检查（间隔1秒）都保持住，才算真的传完。
-        await waitFor(() => dialog.textContent.includes(f0.name), "附件出现在弹窗列表里: " + f0.name, 15000);
+        await waitFor(() => dialog.textContent.includes(f0.name), "附件出现在弹窗列表里: " + f0.name, 60000);
         step("附件已出现在列表里，等待上传到服务器完成…");
         let stableCount = 0;
         const uploadStart = Date.now();
