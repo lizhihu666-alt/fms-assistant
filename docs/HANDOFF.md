@@ -2,7 +2,7 @@
 
 > 写给接手开发的人。先读 README 的「词表」，再读这里。架构图：`docs/architecture.html`（用浏览器打开）。
 > 最后更新：2026-12-07（v0.10.37）
-> 本机位置（作者电脑）：仓库 `C:UsersleohuProjectsworkms-extension`（12 月从 `DocumentsFMS插件` 搬来）；给用户预览界面用的副本 `C:UsersleohuDocumentsFMS插件_设计预览`（不是真实插件，每次改完要和仓库同步）；发版 zip 放 `C:UsersleohuDocuments`。换电脑或换位置不影响代码，路径只有这里和 zip 脚本里用到。
+> 本机位置（作者电脑）：仓库 `C:\Users\leohu\Projects\work\fms-extension`（12 月从 `Documents\FMS插件` 搬来）；给用户预览界面用的副本 `C:\Users\leohu\Documents\FMS插件_设计预览`（不是真实插件，每次改完要和仓库同步）；发版 zip 放 `C:\Users\leohu\Documents`。换电脑或换位置不影响代码，路径只有这里和 zip 脚本里用到。
 
 ## 1. 项目是什么
 
