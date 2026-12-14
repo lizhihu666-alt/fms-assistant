@@ -19,7 +19,7 @@ const FMSAutomation = (() => {
    * -> 从"导入导出任务"列表里点下载 -> 拦截浏览器实际发起的 S3 预签名下载直链。
    *
    * 这个函数会被整体注入到 FMS 页面执行（chrome.scripting.executeScript 的 func）。
-   * 返回 { ok, taskNo, downloadUrl, log, error }：
+   * 返回 { ok, taskNo, downloadUrl, detailTotal, log, error }（detailTotal：明细页显示的总条数，读不到是 null）：
    *   - ok=true 时 taskNo/downloadUrl 有效
    *   - ok=false 时 error 是失败原因，log 是执行到哪一步的轨迹（方便排查）
    * 真正的文件字节由扩展自己的上下文 fetch(downloadUrl) 获取（FMS页面自己fetch这个S3链接
@@ -119,6 +119,22 @@ const FMSAutomation = (() => {
       step("已点击查看明细");
       await sleep(800);
 
+      // 读账单明细页脚的「共 N 条」，之后拿它跟导出文件的行数核对（导出不完整的话不能出对账表）
+      let detailTotal = null;
+      try {
+        const readTotal = () => {
+          const el = [...document.querySelectorAll(".el-pagination__total")].find((e) => e.getClientRects().length > 0 && /共\s*\d+\s*条/.test(e.textContent));
+          const n = el ? Number(el.textContent.match(/共\s*(\d+)\s*条/)[1]) : 0;
+          return n > 0 ? n : null;
+        };
+        await waitFor(readTotal, 15000);
+        await sleep(1000); // 总数可能先显示一个中间值，等一下再读
+        detailTotal = readTotal();
+        step("账单明细页共 " + detailTotal + " 条");
+      } catch (e) {
+        step("没读到明细页的总条数，跳过行数核对");
+      }
+
       // 2. 账单明细页：点导出 -> 弹窗确认
       clickVisibleButtonByText("导出");
       step("已点击导出");
@@ -204,7 +220,7 @@ const FMSAutomation = (() => {
       if (!capturedHref) throw new Error("未捕获到下载链接");
       step("捕获到下载直链");
 
-      return { ok: true, taskNo, downloadUrl: capturedHref, log };
+      return { ok: true, taskNo, downloadUrl: capturedHref, detailTotal, log };
     } catch (err) {
       console.error("[FMS一键请款] 失败:", err);
       return { ok: false, error: (err && err.message) || String(err), log };

@@ -552,6 +552,7 @@
 
     try {
       const buffers = [];
+      const perBill = []; // 每张账单导出了多少行，清洗完成后写在提示里，方便和 FMS 对数
       for (let i = 0; i < nos.length; i++) {
         const tag = nos.length > 1 ? `（第 ${i + 1}/${nos.length} 张 ${nos[i]}）` : "";
         const tab = await ensureFreshFmsTab(setCleanStatus);
@@ -562,7 +563,17 @@
         setCleanStatus(`导出任务 ${step1.taskNo} 处理成功，正在下载原始账单…` + tag, "busy");
         const resp = await fetch(step1.downloadUrl);
         if (!resp.ok) throw new Error(`下载原始账单失败: HTTP ${resp.status}` + tag);
-        buffers.push(await resp.arrayBuffer());
+        const buf = await resp.arrayBuffer();
+        // 核对：导出文件的行数要等于 FMS 明细页显示的总条数，不一致就是导出不完整，停下来别出错的对账表
+        const wbCheck = XLSX.read(buf, { type: "array" });
+        const got = FMSCleaner.countSourceRows(wbCheck);
+        if (step1.detailTotal != null && got !== step1.detailTotal) {
+          throw new Error(
+            "账单 " + nos[i] + "：FMS 明细页共 " + step1.detailTotal + " 条，导出文件只有 " + got + " 行（导出不完整；文件里有 " + FMSCleaner.sheetCount(wbCheck) + " 个工作表）。已停止，没有生成对账表。可以到 FMS「导入导出任务」看这条导出任务的情况。"
+          );
+        }
+        buffers.push(buf);
+        perBill.push(nos[i] + " " + got + " 行");
       }
 
       setCleanStatus(nos.length > 1 ? "正在合并 " + nos.length + " 张账单并清洗数据…" : "正在清洗数据…", "busy");
@@ -576,7 +587,7 @@
       invoiceDownloadLink.hidden = false;
 
       setCleanStatus(
-        `清洗完成，${nos.length > 1 ? "合并了 " + nos.length + " 张账单，" : ""}共 ${rowCount} 行。可以下载去对账，对完账再做第 6 步；不需要对账就直接做第 6 步。`,
+        `清洗完成，${nos.length > 1 ? "合并了 " + nos.length + " 张账单，" : ""}共 ${rowCount} 行（${perBill.join("、")}）。可以下载去对账，对完账再做第 6 步；不需要对账就直接做第 6 步。`,
         "ok"
       );
       setFlow({ cleaned: true });

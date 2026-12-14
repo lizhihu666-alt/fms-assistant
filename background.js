@@ -731,7 +731,10 @@ async function cleanBills(records, cfg, save) {
         const r = await runStep(tabId, FMSAutomation.downloadRawBillFile, [no], "下载账单 " + no);
         const resp = await fetch(r.downloadUrl);
         if (!resp.ok) throw new Error("下载原始账单失败: HTTP " + resp.status);
-        return resp.arrayBuffer();
+        const buf = await resp.arrayBuffer();
+        const got = FMSCleaner.countSourceRows(XLSX.read(buf, { type: "array" }));
+        if (r.detailTotal != null && got !== r.detailTotal) throw new Error("账单 " + no + "：FMS 明细页共 " + r.detailTotal + " 条，导出文件只有 " + got + " 行（导出不完整），已停止");
+        return buf;
       },
       { quiet: true, foreground: true }
     );

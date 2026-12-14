@@ -95,12 +95,27 @@ const FMSCleaner = (() => {
    * rows: any[][]（不含表头）
    */
   function readSourceSheet(workbook) {
-    const sheetName = workbook.SheetNames[0];
-    const ws = workbook.Sheets[sheetName];
-    const all = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true });
-    const headers = all[0] || [];
-    const rows = all.slice(1);
+    const read = (name) => XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, defval: "", raw: true });
+    const first = read(workbook.SheetNames[0]);
+    const headers = first[0] || [];
+    const rows = first.slice(1);
+    // 大账单的导出文件可能分成多个工作表（表头相同）：表头一样的后续工作表接在后面，免得只读到第一页
+    for (const name of workbook.SheetNames.slice(1)) {
+      const more = read(name);
+      if (more.length && JSON.stringify(more[0]) === JSON.stringify(headers)) rows.push(...more.slice(1));
+    }
     return { headers, rows };
+  }
+
+  /** 原始明细文件里有几个工作表（排查导出是否分页时用） */
+  function sheetCount(workbook) {
+    return workbook.SheetNames.length;
+  }
+
+  /** 原始明细的数据行数（不含表头和全空行），用来核对导出文件是不是完整 */
+  function countSourceRows(workbook) {
+    const { rows } = readSourceSheet(workbook);
+    return rows.filter((r) => r.some((c) => c !== "" && c !== null && c !== undefined)).length;
   }
 
   /**
@@ -828,6 +843,8 @@ const FMSCleaner = (() => {
     currencyNumFmt,
     readSourceSheet,
     mergeSources,
+    countSourceRows,
+    sheetCount,
     removeColumns,
     summarizeByBrandSku,
     totalsByBrand,
