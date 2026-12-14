@@ -51,6 +51,7 @@ const FMSConfig = (() => {
     VENDOR_GROUPS: [
       { shop: "Justfab EU", brands: ["Imily Bela", "Runcati"], vendor: "vendor:Justfab EU:Imily Bela+Runcati" },
       { shop: "JUSTFAB", brands: ["Runcati", "Haloumoning", "Cicy Bell", "Saodimallsu", "YOUSIFY", "Wenrine", "Aoysky", "Imily Bela"], vendor: "vendor:JUSTFAB:Runcati+Haloumoning+Cicy Bell+Saodimallsu+YOUSIFY+Wenrine+Aoysky+Imily Bela" },
+      { shop: "JUSTFAB", brands: ["Pretty Garden", "BTFBM"], vendor: "vendor:JUSTFAB:Pretty Garden+BTFBM" },
     ],
   };
 })();
