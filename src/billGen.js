@@ -136,6 +136,14 @@ const BillGen = (() => {
         step("已选" + name + " " + wanted);
       }
 
+      // 新版弹窗多了必填的「来源」（选项：商家中心入驻 / FMS 新增），必须先选「商家中心入驻」，
+      // 选完来源品牌列表才对。旧版弹窗没有这一项就跳过。选了商家中心入驻后弹窗里的「站点」
+      // 变成了「市场」，非必填，不用选（这里本来也不碰站点/市场）。
+      const sourceItem = labelOf(dlg, "来源");
+      if (sourceItem) {
+        await pickOption(sourceItem, "商家中心入驻", "来源");
+        await sleep(800);
+      }
       await pickOption(labelOf(dlg, "品牌"), brand, "品牌");
       await sleep(800); // 选完品牌页面会去加载对应的站点/店铺
       await pickOption(labelOf(dlg, "店铺"), shop, "店铺");

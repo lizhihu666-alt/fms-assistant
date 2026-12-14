@@ -279,8 +279,9 @@
 
   <el-dialog v-model="genOpen" title="刷新" width="700px" center draggable>
     <el-form ref="genForm" :model="gen" :rules="genRules" label-width="100px" style="width:75%;margin:20px auto">
+      <el-form-item label="来源" prop="source"><el-select v-model="gen.source" style="flex:1"><el-option label="商家中心入驻" value="merchant"/><el-option label="FMS 新增" value="fms"/></el-select></el-form-item>
       <el-form-item label="品牌" prop="brand"><el-select v-model="gen.brand" style="flex:1"><el-option v-for="b in brands" :key="b" :label="b" :value="b"/></el-select></el-form-item>
-      <el-form-item label="站点" prop="site"><el-select v-model="gen.site" filterable clearable style="flex:1"><el-option v-for="s in sites" :key="s" :label="s" :value="s"/></el-select></el-form-item>
+      <el-form-item label="市场" prop="site"><el-select v-model="gen.site" filterable clearable style="flex:1"><el-option v-for="s in sites" :key="s" :label="s" :value="s"/></el-select></el-form-item>
       <el-form-item label="店铺" prop="shop"><el-select v-model="gen.shop" filterable style="flex:1"><el-option v-for="s in shops" :key="s" :label="s" :value="s"/></el-select></el-form-item>
       <el-form-item label="结算月份" prop="month"><el-date-picker v-model="gen.month" type="month" value-format="YYYY-MM" placeholder="请选择" style="width:100%"/></el-form-item>
     </el-form>
@@ -305,9 +306,10 @@
       const invUp = ref(null);
       let invFiles = [];
       const bizDate = ref("2026-10-09"); // FMS 默认填请款当天
-      const gen = reactive({ brand: "", site: "", shop: "", month: "" });
+      const gen = reactive({ source: "", brand: "", site: "", shop: "", month: "" });
       const genForm = ref(null);
       const genRules = {
+        source: [{ required: true, message: "请选择来源", trigger: "change" }],
         brand: [{ required: true, message: "请选择品牌", trigger: "change" }],
         shop: [{ required: true, message: "请选择店铺", trigger: "change" }],
         month: [{ required: true, message: "请选择结算月份", trigger: "change" }],
@@ -335,7 +337,7 @@
         query();
       }
       function openGen() {
-        Object.assign(gen, { brand: "", site: "", shop: "", month: "" });
+        Object.assign(gen, { source: "", brand: "", site: "", shop: "", month: "" });
         genOpen.value = true;
       }
       async function submitGen() {
